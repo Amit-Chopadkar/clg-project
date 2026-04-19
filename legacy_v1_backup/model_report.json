@@ -1,0 +1,159 @@
+{
+  "model_name": "Logistic Regression",
+  "model_version": "1.0.0",
+  "train_size": 1600,
+  "test_size": 400,
+  "cv_auc_mean": 0.9323,
+  "cv_auc_std": 0.0107,
+  "all_models": {
+    "Random Forest": {
+      "auc_roc": 0.9183,
+      "avg_precision": 0.7202,
+      "precision": 0.7143,
+      "recall": 0.5556,
+      "f1": 0.625
+    },
+    "Gradient Boosting": {
+      "auc_roc": 0.9174,
+      "avg_precision": 0.7492,
+      "precision": 0.75,
+      "recall": 0.5,
+      "f1": 0.6
+    },
+    "Logistic Regression": {
+      "auc_roc": 0.9388,
+      "avg_precision": 0.7782,
+      "precision": 0.5536,
+      "recall": 0.8611,
+      "f1": 0.6739
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "backlogs",
+      "importance": 1.59302,
+      "group": "Academic"
+    },
+    {
+      "feature": "gpa",
+      "importance": 1.52342,
+      "group": "Academic"
+    },
+    {
+      "feature": "fee_dues",
+      "importance": 1.27389,
+      "group": "Socioeconomic"
+    },
+    {
+      "feature": "attendance_pct",
+      "importance": 0.77047,
+      "group": "Academic"
+    },
+    {
+      "feature": "stress_score",
+      "importance": 0.72391,
+      "group": "Psychosocial"
+    },
+    {
+      "feature": "first_gen_student",
+      "importance": 0.71388,
+      "group": "Socioeconomic"
+    },
+    {
+      "feature": "mental_health_flag",
+      "importance": 0.53088,
+      "group": "Psychosocial"
+    },
+    {
+      "feature": "peer_support_score",
+      "importance": 0.50236,
+      "group": "Psychosocial"
+    },
+    {
+      "feature": "scholarship_holder",
+      "importance": 0.46469,
+      "group": "Socioeconomic"
+    },
+    {
+      "feature": "counselling_sessions",
+      "importance": 0.37833,
+      "group": "Psychosocial"
+    },
+    {
+      "feature": "club_participation",
+      "importance": 0.27373,
+      "group": "Behavioural"
+    },
+    {
+      "feature": "part_time_job",
+      "importance": 0.24126,
+      "group": "Socioeconomic"
+    },
+    {
+      "feature": "branch",
+      "importance": 0.20464,
+      "group": "Demographic"
+    },
+    {
+      "feature": "family_income_band",
+      "importance": 0.1976,
+      "group": "Socioeconomic"
+    },
+    {
+      "feature": "gender",
+      "importance": 0.17246,
+      "group": "Demographic"
+    },
+    {
+      "feature": "disciplinary_incidents",
+      "importance": 0.15081,
+      "group": "Behavioural"
+    },
+    {
+      "feature": "assignments_submitted_pct",
+      "importance": 0.11428,
+      "group": "Academic"
+    },
+    {
+      "feature": "commute_hours_per_day",
+      "importance": 0.08652,
+      "group": "Socioeconomic"
+    },
+    {
+      "feature": "internal_marks_avg",
+      "importance": 0.06037,
+      "group": "Academic"
+    },
+    {
+      "feature": "library_visits_per_month",
+      "importance": 0.05996,
+      "group": "Behavioural"
+    },
+    {
+      "feature": "year_of_study",
+      "importance": 0.03548,
+      "group": "Demographic"
+    },
+    {
+      "feature": "age",
+      "importance": 0.02392,
+      "group": "Demographic"
+    },
+    {
+      "feature": "lms_logins_per_week",
+      "importance": 0.00332,
+      "group": "Behavioural"
+    }
+  ],
+  "confusion_matrix": [
+    [
+      278,
+      50
+    ],
+    [
+      10,
+      62
+    ]
+  ],
+  "threshold": 0.5
+}

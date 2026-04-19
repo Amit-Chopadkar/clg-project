@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGuard — Dropout Prediction System</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F2ED;
+    --surface: #FDFCFA;
+    --surface2: #F0EDE7;
+    --border: #DDD8CF;
+    --text: #1A1714;
+    --text-muted: #7A746A;
+    --accent: #C4410C;
+    --accent-light: #FBE9E2;
+    --teal: #0D6E6E;
+    --teal-light: #E0F2F1;
+    --amber: #B45309;
+    --amber-light: #FEF3C7;
+    --green: #166534;
+    --green-light: #DCFCE7;
+    --critical: #991B1B;
+    --critical-bg: #FEE2E2;
+    --high: #C4410C;
+    --high-bg: #FBE9E2;
+    --medium: #B45309;
+    --medium-bg: #FEF3C7;
+    --low: #166534;
+    --low-bg: #DCFCE7;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 14px; }
+  .layout { display: flex; min-height: 100vh; }
+  /* Sidebar */
+  .sidebar { width: 220px; background: var(--text); color: white; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; height: 100vh; }
+  .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sidebar-logo-name { font-family: var(--serif); font-size: 22px; color: white; }
+  .sidebar-logo-sub { font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+  .sidebar-nav { padding: 16px 12px; flex: 1; }
+  .nav-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); padding: 0 8px; margin: 16px 0 6px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; cursor: pointer; color: rgba(255,255,255,0.65); font-size: 13.5px; transition: all 0.15s; margin-bottom: 2px; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+  .nav-item.active { background: var(--accent); color: white; }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: white; flex-shrink: 0; }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; }
+  .sidebar-user-name { font-size: 13px; font-weight: 500; color: white; }
+  .sidebar-user-role { font-size: 11px; color: rgba(255,255,255,0.45); }
+  /* Main */
+  .main { margin-left: 220px; flex: 1; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .topbar-title { font-family: var(--serif); font-size: 18px; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .search-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-family: var(--sans); color: var(--text); width: 220px; outline: none; }
+  .search-box:focus { border-color: var(--accent); }
+  .btn { padding: 7px 16px; border-radius: 8px; font-size: 13px; font-family: var(--sans); cursor: pointer; font-weight: 500; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #B33A0B; }
+  .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .content { padding: 28px; }
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-weight: 600; font-size: 14px; }
+  .card-body { padding: 20px; }
+  /* Stats grid */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .stat-value { font-size: 28px; font-weight: 600; font-family: var(--serif); line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .stat-accent { border-left: 3px solid var(--accent); }
+  .stat-teal { border-left: 3px solid var(--teal); }
+  .stat-amber { border-left: 3px solid var(--amber); }
+  .stat-green { border-left: 3px solid var(--green); }
+  /* Risk badge */
+  .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; }
+  .badge-Critical { background: var(--critical-bg); color: var(--critical); }
+  .badge-High { background: var(--high-bg); color: var(--high); }
+  .badge-Medium { background: var(--medium-bg); color: var(--medium); }
+  .badge-Low { background: var(--low-bg); color: var(--low); }
+  /* Table */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { text-align: left; padding: 10px 16px; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 1px solid var(--border); font-weight: 500; background: var(--bg); }
+  .data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg); cursor: pointer; }
+  /* Progress bar */
+  .progress-wrap { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-bar { height: 6px; border-radius: 4px; transition: width 0.4s ease; }
+  /* Two col layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+  /* Filter tabs */
+  .filter-tabs { display: flex; gap: 6px; }
+  .filter-tab { padding: 5px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); color: var(--text-muted); background: var(--surface); font-family: var(--sans); transition: all 0.15s; }
+  .filter-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+  /* Student detail */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .detail-item { }
+  .detail-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .detail-value { font-size: 14px; font-weight: 500; }
+  .factor-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .factor-row:last-child { border-bottom: none; }
+  .suggestion-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+  .suggestion-item:last-child { border-bottom: none; }
+  .sugg-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+  /* Predict form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .form-input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-family: var(--sans); color: var(--text); outline: none; }
+  .form-input:focus { border-color: var(--accent); }
+  /* Risk score display */
+  .risk-score-circle { width: 100px; height: 100px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--serif); }
+  /* Chart bars */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-label { font-size: 12px; color: var(--text-muted); width: 130px; text-align: right; flex-shrink: 0; }
+  .bar-wrap { flex: 1; background: var(--surface2); border-radius: 4px; height: 8px; }
+  .bar-fill { height: 8px; border-radius: 4px; }
+  .bar-val { font-size: 12px; color: var(--text-muted); width: 40px; flex-shrink: 0; }
+  /* Modal overlay */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; display: flex; align-items: flex-start; justify-content: flex-end; }
+  .modal-panel { background: var(--surface); width: 480px; height: 100vh; overflow-y: auto; box-shadow: -4px 0 24px rgba(0,0,0,0.12); }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+  .modal-body { padding: 24px; }
+  .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+  .close-btn:hover { color: var(--text); }
+  /* Session form */
+  .textarea { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; font-family: var(--sans); color: var(--text); outline: none; resize: vertical; width: 100%; }
+  .textarea:focus { border-color: var(--accent); }
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; z-index: 200; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  select.form-input option { background: var(--surface); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+// ── Mock data (mimics API responses) ──────────────────────────────────────────
+const MOCK_STATS = {
+  total_students: 2000, at_risk_count: 290, critical_count: 166,
+  dropout_rate: 13.9, avg_risk_score: 22.4, sessions_this_month: 20,
+  risk_distribution: { Low: 1495, Medium: 215, High: 124, Critical: 166 },
+  model_metrics: { auc_roc: 0.9184, precision: 0.6122, recall: 0.5357, f1: 0.5714 },
+  dept_breakdown: {
+    "Computer Science": { total: 420, at_risk: 38 },
+    "Mechanical Eng.": { total: 380, at_risk: 52 },
+    "Civil Eng.": { total: 290, at_risk: 41 },
+    "Electronics": { total: 350, at_risk: 29 },
+    "MBA": { total: 260, at_risk: 18 },
+  }
+};
+
+const RISK_TIERS = ["All", "Critical", "High", "Medium", "Low"];
+
+function genStudents(n = 60) {
+  const tiers = ["Critical","Critical","High","High","Medium","Medium","Medium","Low","Low","Low","Low"];
+  const names = ["Arjun","Priya","Rahul","Sneha","Vikram","Anjali","Ravi","Meera","Kiran","Deepa","Suresh","Nisha"];
+  const lastnames = ["Sharma","Patil","Kumar","Desai","Joshi","Mehta","Singh","Shah","Rao","Nair"];
+  return Array.from({length: n}, (_, i) => {
+    const tier = tiers[i % tiers.length];
+    const base = tier === "Critical" ? 75 : tier === "High" ? 58 : tier === "Medium" ? 38 : 15;
+    const score = Math.min(99, Math.max(5, base + Math.floor(Math.random()*18) - 8));
+    const gpa = tier === "Critical" ? (3.5 + Math.random()*1.5) : tier === "High" ? (4.5+Math.random()*2) : (6+Math.random()*3);
+    const att = tier === "Critical" ? (40+Math.random()*20) : tier === "High" ? (55+Math.random()*20) : (70+Math.random()*25);
+    return {
+      student_id: `STU${String(i+1).zfill ? String(i+1).zfill(4) : String(i+1).padStart(4,'0')}`,
+      name: `${names[i%names.length]} ${lastnames[i%lastnames.length]}`,
+      gender: i%2===0?"Male":"Female",
+      age: 18 + (i%6),
+      gpa: Math.round(gpa*100)/100,
+      class_attendance: Math.round(att*10)/10,
+      backlogs: tier==="Critical"?Math.floor(Math.random()*4+1):tier==="High"?Math.floor(Math.random()*3):Math.floor(Math.random()*2),
+      risk_score: score,
+      risk_tier: tier,
+      fee_paid_on_time: tier!=="Critical",
+      wellbeing_score: tier==="Critical"? (3+Math.random()*3) : (5+Math.random()*4),
+      assignment_submission_rate: tier==="Critical"? (40+Math.random()*25) : (65+Math.random()*30),
+      exam_attendance: tier==="Critical"? (45+Math.random()*25) : (70+Math.random()*25),
+      lms_logins_per_week: tier==="Critical"? (1+Math.random()*2) : (3+Math.random()*5),
+      library_visits_per_month: Math.random()*8,
+      extracurricular: Math.random()>0.5,
+      first_gen_student: Math.random()>0.6,
+      scholarship: Math.random()>0.65,
+      distance_km: 5+Math.random()*40,
+      counsellor_sessions: Math.floor(Math.random()*4),
+    };
+  });
+}
+
+const ALL_STUDENTS = genStudents(80);
+
+function getAISuggestions(s) {
+  const suggs = [];
+  if (s.class_attendance < 65) suggs.push("Schedule attendance review — student is below 65% threshold.");
+  if (s.backlogs >= 2) suggs.push("Refer to academic remedial cell for backlog clearance plan.");
+  if (s.gpa < 5.0) suggs.push("Arrange peer tutoring and extra academic sessions.");
+  if (!s.fee_paid_on_time) suggs.push("Explore scholarship or fee instalment options with finance office.");
+  if (s.wellbeing_score < 5) suggs.push("Conduct mental health check-in; consider referral to college psychologist.");
+  if (s.first_gen_student) suggs.push("Connect with first-generation student mentorship programme.");
+  if (!suggs.length) suggs.push("Student appears stable. Schedule routine check-in within 30 days.");
+  if (s.risk_tier === "Critical" || s.risk_tier === "High")
+    suggs.unshift("PRIORITY: Contact student within 48 hours for urgent counselling session.");
+  return suggs.slice(0, 4);
+}
+
+// ── Reusable Components ───────────────────────────────────────────────────────
+const { useState, useEffect } = React;
+
+function RiskBadge({ tier }) {
+  return <span className={`badge badge-${tier}`}>{tier}</span>;
+}
+
+function ProgressBar({ value, max=100, color="#C4410C" }) {
+  return (
+    <div className="progress-wrap">
+      <div className="progress-bar" style={{width:`${Math.min(100,(value/max)*100)}%`, background: color}} />
+    </div>
+  );
+}
+
+function Toast({ msg, onDone }) {
+  useEffect(() => { const t = setTimeout(onDone, 2500); return ()=>clearTimeout(t); }, []);
+  return <div className="toast">{msg}</div>;
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+function Dashboard() {
+  const s = MOCK_STATS;
+  const tierColors = { Critical:"#991B1B", High:"#C4410C", Medium:"#B45309", Low:"#166534" };
+  const totalDist = Object.values(s.risk_distribution).reduce((a,b)=>a+b,0);
+  const featImp = [
+    ["Backlogs", 0.214], ["GPA", 0.157], ["First-Gen Student", 0.115],
+    ["Fee Paid on Time", 0.114], ["Class Attendance", 0.081], ["Wellbeing Score", 0.072],
+    ["Assignment Rate", 0.056], ["Exam Attendance", 0.039],
+  ];
+  return (
+    <div>
+      <div className="stats-grid">
+        <div className="stat-card stat-accent">
+          <div className="stat-label">Total Students</div>
+          <div className="stat-value">{s.total_students.toLocaleString()}</div>
+          <div className="stat-sub">Active enrollment</div>
+        </div>
+        <div className="stat-card stat-teal">
+          <div className="stat-label">At Risk</div>
+          <div className="stat-value" style={{color:"var(--teal)"}}>{s.at_risk_count}</div>
+          <div className="stat-sub">High + Critical tier</div>
+        </div>
+        <div className="stat-card stat-amber">
+          <div className="stat-label">Critical</div>
+          <div className="stat-value" style={{color:"var(--critical)"}}>{s.critical_count}</div>
+          <div className="stat-sub">Immediate intervention needed</div>
+        </div>
+        <div className="stat-card stat-green">
+          <div className="stat-label">Dropout Rate</div>
+          <div className="stat-value">{s.dropout_rate}%</div>
+          <div className="stat-sub">Historical dataset</div>
+        </div>
+      </div>
+
+      <div className="two-col">
+        <div className="card">
+          <div className="card-header"><span className="card-title">Risk Distribution</span></div>
+          <div className="card-body">
+            {Object.entries(s.risk_distribution).map(([tier, count]) => (
+              <div key={tier} style={{marginBottom:14}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                  <RiskBadge tier={tier} />
+                  <span style={{fontSize:13,color:"var(--text-muted)"}}>{count} students ({Math.round(count/totalDist*100)}%)</span>
+                </div>
+                <ProgressBar value={count} max={totalDist} color={tierColors[tier]} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header"><span className="card-title">Model Performance</span></div>
+          <div className="card-body">
+            {[
+              ["AUC-ROC", s.model_metrics.auc_roc, "#0D6E6E"],
+              ["Precision", s.model_metrics.precision, "#C4410C"],
+              ["Recall", s.model_metrics.recall, "#B45309"],
+              ["F1 Score", s.model_metrics.f1, "#166534"],
+            ].map(([label, val, color]) => (
+              <div key={label} style={{marginBottom:14}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                  <span style={{fontSize:13,fontWeight:500}}>{label}</span>
+                  <span style={{fontSize:13,color:"var(--text-muted)"}}>{(val*100).toFixed(1)}%</span>
+                </div>
+                <ProgressBar value={val*100} max={100} color={color} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="two-col">
+        <div className="card">
+          <div className="card-header"><span className="card-title">Top Risk Factors (Feature Importance)</span></div>
+          <div className="card-body bar-chart">
+            {featImp.map(([label, val]) => (
+              <div key={label} className="bar-row">
+                <div className="bar-label">{label}</div>
+                <div className="bar-wrap">
+                  <div className="bar-fill" style={{width:`${val*100/0.22*100}%`, background:"var(--accent)"}} />
+                </div>
+                <div className="bar-val">{(val*100).toFixed(1)}%</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header"><span className="card-title">Department Breakdown</span></div>
+          <div className="card-body bar-chart">
+            {Object.entries(s.dept_breakdown).map(([dept, d]) => (
+              <div key={dept} className="bar-row">
+                <div className="bar-label">{dept}</div>
+                <div className="bar-wrap">
+                  <div className="bar-fill" style={{width:`${d.at_risk/d.total*100*3}%`, background:"var(--teal)"}} />
+                </div>
+                <div className="bar-val">{Math.round(d.at_risk/d.total*100)}%</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Student List ──────────────────────────────────────────────────────────────
+function StudentList({ onSelect }) {
+  const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
+
+  const filtered = ALL_STUDENTS.filter(s =>
+    (filter === "All" || s.risk_tier === filter) &&
+    (s.student_id.toLowerCase().includes(search.toLowerCase()) ||
+     s.name.toLowerCase().includes(search.toLowerCase()))
+  ).sort((a,b) => b.risk_score - a.risk_score);
+
+  const tierColor = { Critical:"var(--critical)", High:"var(--high)", Medium:"var(--amber)", Low:"var(--green)" };
+
+  return (
+    <div>
+      <div style={{display:"flex",gap:12,marginBottom:20,alignItems:"center"}}>
+        <input className="search-box" placeholder="Search by name or ID..." value={search} onChange={e=>setSearch(e.target.value)} style={{flex:1}} />
+        <div className="filter-tabs">
+          {RISK_TIERS.map(t => (
+            <button key={t} className={`filter-tab${filter===t?" active":""}`} onClick={()=>setFilter(t)}>{t}</button>
+          ))}
+        </div>
+      </div>
+      <div className="card">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th><th>Name</th><th>GPA</th><th>Attendance %</th>
+              <th>Backlogs</th><th>Risk Score</th><th>Risk Tier</th><th>Wellbeing</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map(s => (
+              <tr key={s.student_id} onClick={() => onSelect(s)}>
+                <td style={{fontWeight:500,color:"var(--accent)"}}>{s.student_id}</td>
+                <td>{s.name}</td>
+                <td style={{color: s.gpa < 5 ? "var(--critical)" : "inherit"}}>{s.gpa.toFixed(2)}</td>
+                <td>
+                  <div style={{display:"flex",alignItems:"center",gap:8}}>
+                    <span style={{color: s.class_attendance<65?"var(--critical)":"inherit"}}>{s.class_attendance.toFixed(1)}%</span>
+                    <div style={{width:50}}><ProgressBar value={s.class_attendance} color={s.class_attendance<65?"var(--critical)":"var(--teal)"} /></div>
+                  </div>
+                </td>
+                <td style={{color: s.backlogs>=2?"var(--critical)":"inherit",fontWeight:s.backlogs>=2?600:400}}>{s.backlogs}</td>
+                <td>
+                  <div style={{display:"flex",alignItems:"center",gap:8}}>
+                    <span style={{fontWeight:600,color:tierColor[s.risk_tier]}}>{s.risk_score}</span>
+                    <div style={{width:50}}><ProgressBar value={s.risk_score} color={tierColor[s.risk_tier]} /></div>
+                  </div>
+                </td>
+                <td><RiskBadge tier={s.risk_tier} /></td>
+                <td>{s.wellbeing_score.toFixed(1)}/10</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div style={{padding:"12px 16px",color:"var(--text-muted)",fontSize:12,borderTop:"1px solid var(--border)"}}>
+          Showing {filtered.length} students
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Student Detail Panel ──────────────────────────────────────────────────────
+function StudentDetail({ student, onClose }) {
+  const [note, setNote] = useState("");
+  const [sessions, setSessions] = useState([
+    { id:1, date:"2025-03-12", counsellor:"Dr. Priya Sharma", notes:"Discussed attendance issue.", status:"Completed" },
+    { id:2, date:"2025-04-01", counsellor:"Dr. Priya Sharma", notes:"Follow-up: minor improvement noted.", status:"Completed" },
+  ]);
+  const [toast, setToast] = useState(null);
+
+  const s = student;
+  const suggestions = getAISuggestions(s);
+  const tierColor = { Critical:"var(--critical)", High:"var(--high)", Medium:"var(--amber)", Low:"var(--green)" };
+  const tierBg = { Critical:"var(--critical-bg)", High:"var(--high-bg)", Medium:"var(--medium-bg)", Low:"var(--low-bg)" };
+
+  function logSession() {
+    if (!note.trim()) return;
+    setSessions(prev => [...prev, {
+      id: prev.length+1, date: new Date().toISOString().split("T")[0],
+      counsellor: "Dr. Priya Sharma", notes: note, status: "Completed"
+    }]);
+    setNote("");
+    setToast("Session logged successfully");
+  }
+
+  return (
+    <div className="modal-overlay" onClick={e=>{ if(e.target===e.currentTarget) onClose(); }}>
+      <div className="modal-panel">
+        <div className="modal-header">
+          <div>
+            <div style={{fontFamily:"var(--serif)",fontSize:18}}>{s.name}</div>
+            <div style={{fontSize:12,color:"var(--text-muted)"}}>{s.student_id} · {s.gender} · Age {s.age}</div>
+          </div>
+          <div style={{display:"flex",gap:10,alignItems:"center"}}>
+            <RiskBadge tier={s.risk_tier} />
+            <button className="close-btn" onClick={onClose}>✕</button>
+          </div>
+        </div>
+        <div className="modal-body">
+
+          {/* Risk score */}
+          <div style={{display:"flex",justifyContent:"center",marginBottom:24}}>
+            <div className="risk-score-circle" style={{background:tierBg[s.risk_tier], border:`3px solid ${tierColor[s.risk_tier]}`}}>
+              <div style={{fontSize:30,fontWeight:600,color:tierColor[s.risk_tier]}}>{s.risk_score}</div>
+              <div style={{fontSize:11,color:tierColor[s.risk_tier]}}>Risk Score</div>
+            </div>
+          </div>
+
+          {/* Details grid */}
+          <div style={{marginBottom:20}}>
+            <div style={{fontWeight:600,fontSize:12,textTransform:"uppercase",letterSpacing:"0.07em",color:"var(--text-muted)",marginBottom:12}}>Academic Profile</div>
+            <div className="detail-grid">
+              {[
+                ["GPA", s.gpa.toFixed(2)],
+                ["Backlogs", s.backlogs],
+                ["Class Attendance", s.class_attendance.toFixed(1)+"%"],
+                ["Exam Attendance", s.exam_attendance.toFixed(1)+"%"],
+                ["Assignment Rate", s.assignment_submission_rate.toFixed(1)+"%"],
+                ["LMS Logins/wk", s.lms_logins_per_week.toFixed(1)],
+                ["Fee Paid on Time", s.fee_paid_on_time?"Yes":"No"],
+                ["Scholarship", s.scholarship?"Yes":"No"],
+                ["Wellbeing Score", s.wellbeing_score.toFixed(1)+"/10"],
+                ["Distance (km)", s.distance_km.toFixed(1)],
+              ].map(([label, val]) => (
+                <div key={label} className="detail-item" style={{padding:"8px 0",borderBottom:"1px solid var(--border)"}}>
+                  <div className="detail-label">{label}</div>
+                  <div className="detail-value">{val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* AI Suggestions */}
+          <div style={{marginBottom:20}}>
+            <div style={{fontWeight:600,fontSize:12,textTransform:"uppercase",letterSpacing:"0.07em",color:"var(--text-muted)",marginBottom:10}}>
+              🤖 AI Counselling Suggestions
+            </div>
+            <div style={{background:"var(--bg)",borderRadius:10,padding:"4px 12px"}}>
+              {suggestions.map((sugg, i) => (
+                <div key={i} className="suggestion-item">
+                  <div className="sugg-dot" />
+                  <div>{sugg}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Session log */}
+          <div style={{marginBottom:20}}>
+            <div style={{fontWeight:600,fontSize:12,textTransform:"uppercase",letterSpacing:"0.07em",color:"var(--text-muted)",marginBottom:10}}>Session History</div>
+            {sessions.map(sess => (
+              <div key={sess.id} style={{background:"var(--bg)",borderRadius:8,padding:"10px 14px",marginBottom:8}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                  <span style={{fontSize:12,fontWeight:600}}>{sess.date}</span>
+                  <span style={{fontSize:11,color:"var(--text-muted)"}}>{sess.counsellor}</span>
+                </div>
+                <div style={{fontSize:13,color:"var(--text-muted)"}}>{sess.notes}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Add session note */}
+          <div>
+            <div style={{fontWeight:600,fontSize:12,textTransform:"uppercase",letterSpacing:"0.07em",color:"var(--text-muted)",marginBottom:10}}>Log New Session Note</div>
+            <textarea className="textarea" rows={3} placeholder="Enter counselling session notes..." value={note} onChange={e=>setNote(e.target.value)} />
+            <button className="btn btn-primary" style={{marginTop:10,width:"100%"}} onClick={logSession}>Log Session</button>
+          </div>
+        </div>
+      </div>
+      {toast && <Toast msg={toast} onDone={()=>setToast(null)} />}
+    </div>
+  );
+}
+
+// ── Predict Tool ──────────────────────────────────────────────────────────────
+function PredictTool() {
+  const [form, setForm] = useState({
+    gender:"Male", age:19, first_gen_student:0, gpa:7.0, backlogs:0,
+    assignment_submission_rate:80, exam_attendance:80, class_attendance:80,
+    lms_logins_per_week:5, library_visits_per_month:3,
+    extracurricular:1, fee_paid_on_time:1, scholarship:0,
+    distance_km:10, wellbeing_score:7, counsellor_sessions:0,
+  });
+  const [result, setResult] = useState(null);
+
+  function predict() {
+    // Simple rule-based mock prediction (mirrors the ML model logic)
+    const s = form;
+    let score = 0;
+    score += (10 - s.gpa) / 8 * 0.25;
+    score += (s.backlogs / 5) * 0.20;
+    score += (1 - s.class_attendance / 100) * 0.15;
+    score += (1 - s.assignment_submission_rate / 100) * 0.10;
+    score += (1 - s.fee_paid_on_time) * 0.10;
+    score += s.first_gen_student * 0.08;
+    score += (1 - s.wellbeing_score / 10) * 0.07;
+    score += (s.distance_km / 80) * 0.05;
+    const prob = Math.min(0.97, Math.max(0.02, score + (Math.random()*0.05 - 0.025)));
+    const risk_score = Math.round(prob * 100);
+    const tier = prob>=0.7?"Critical":prob>=0.5?"High":prob>=0.3?"Medium":"Low";
+    setResult({ risk_score, risk_tier: tier, ai_suggestions: getAISuggestions({...s, risk_tier: tier}) });
+  }
+
+  const fields = [
+    ["GPA (0-10)", "gpa", "number", "0.1"],
+    ["Backlogs", "backlogs", "number", "1"],
+    ["Class Attendance %", "class_attendance", "number", "1"],
+    ["Exam Attendance %", "exam_attendance", "number", "1"],
+    ["Assignment Rate %", "assignment_submission_rate", "number", "1"],
+    ["LMS Logins/Week", "lms_logins_per_week", "number", "0.5"],
+    ["Wellbeing Score (1-10)", "wellbeing_score", "number", "0.5"],
+    ["Distance (km)", "distance_km", "number", "1"],
+    ["Age", "age", "number", "1"],
+  ];
+  const tierColor = { Critical:"var(--critical)", High:"var(--high)", Medium:"var(--amber)", Low:"var(--green)" };
+  const tierBg = { Critical:"var(--critical-bg)", High:"var(--high-bg)", Medium:"var(--medium-bg)", Low:"var(--low-bg)" };
+
+  return (
+    <div>
+      <div className="card" style={{marginBottom:24}}>
+        <div className="card-header"><span className="card-title">Predict Dropout Risk — New Student</span></div>
+        <div className="card-body">
+          <div className="form-grid" style={{marginBottom:16}}>
+            <div className="form-group">
+              <label className="form-label">Gender</label>
+              <select className="form-input" value={form.gender} onChange={e=>setForm({...form,gender:e.target.value})}>
+                <option>Male</option><option>Female</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">First-Gen Student</label>
+              <select className="form-input" value={form.first_gen_student} onChange={e=>setForm({...form,first_gen_student:+e.target.value})}>
+                <option value={0}>No</option><option value={1}>Yes</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Fee Paid on Time</label>
+              <select className="form-input" value={form.fee_paid_on_time} onChange={e=>setForm({...form,fee_paid_on_time:+e.target.value})}>
+                <option value={1}>Yes</option><option value={0}>No</option>
+              </select>
+            </div>
+            {fields.map(([label, key, type, step]) => (
+              <div key={key} className="form-group">
+                <label className="form-label">{label}</label>
+                <input className="form-input" type={type} step={step}
+                  value={form[key]} onChange={e=>setForm({...form,[key]:parseFloat(e.target.value)||0})} />
+              </div>
+            ))}
+          </div>
+          <button className="btn btn-primary" onClick={predict}>Run Prediction</button>
+        </div>
+      </div>
+
+      {result && (
+        <div className="card">
+          <div className="card-header"><span className="card-title">Prediction Result</span></div>
+          <div className="card-body">
+            <div style={{display:"flex",gap:24,alignItems:"flex-start"}}>
+              <div className="risk-score-circle" style={{background:tierBg[result.risk_tier],border:`3px solid ${tierColor[result.risk_tier]}`,flexShrink:0}}>
+                <div style={{fontSize:30,fontWeight:600,color:tierColor[result.risk_tier]}}>{result.risk_score}</div>
+                <div style={{fontSize:11,color:tierColor[result.risk_tier]}}>Risk Score</div>
+              </div>
+              <div style={{flex:1}}>
+                <div style={{marginBottom:12}}>
+                  <RiskBadge tier={result.risk_tier} />
+                </div>
+                <div style={{fontWeight:600,fontSize:12,textTransform:"uppercase",letterSpacing:"0.07em",color:"var(--text-muted)",marginBottom:8}}>AI Recommendations</div>
+                {result.ai_suggestions.map((s,i)=>(
+                  <div key={i} className="suggestion-item"><div className="sugg-dot"/><div>{s}</div></div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── App Shell ─────────────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState("dashboard");
+  const [selectedStudent, setSelectedStudent] = useState(null);
+
+  const navItems = [
+    { id:"dashboard", icon:"◉", label:"Dashboard" },
+    { id:"students", icon:"◎", label:"Students" },
+    { id:"predict", icon:"◈", label:"Predict Risk" },
+  ];
+
+  const pageTitle = { dashboard:"Overview", students:"Student Risk Monitor", predict:"Predict Dropout Risk" };
+
+  return (
+    <div className="layout">
+      {/* Sidebar */}
+      <div className="sidebar">
+        <div className="sidebar-logo">
+          <div className="sidebar-logo-name">EduGuard</div>
+          <div className="sidebar-logo-sub">Dropout Prediction System</div>
+        </div>
+        <nav className="sidebar-nav">
+          <div className="nav-label">Main</div>
+          {navItems.map(item => (
+            <div key={item.id} className={`nav-item${page===item.id?" active":""}`} onClick={()=>setPage(item.id)}>
+              <span className="nav-icon">{item.icon}</span>
+              {item.label}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
+            <div className="avatar">PS</div>
+            <div>
+              <div className="sidebar-user-name">Dr. Priya Sharma</div>
+              <div className="sidebar-user-role">Head Counsellor</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main area */}
+      <div className="main">
+        <div className="topbar">
+          <div className="topbar-title">{pageTitle[page]}</div>
+          <div className="topbar-right">
+            <span style={{fontSize:12,color:"var(--text-muted)"}}>AUC-ROC: 0.918 · 2000 students</span>
+          </div>
+        </div>
+        <div className="content">
+          {page === "dashboard" && <Dashboard />}
+          {page === "students" && <StudentList onSelect={setSelectedStudent} />}
+          {page === "predict" && <PredictTool />}
+        </div>
+      </div>
+
+      {/* Detail panel */}
+      {selectedStudent && <StudentDetail student={selectedStudent} onClose={()=>setSelectedStudent(null)} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
